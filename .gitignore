@@ -6,3 +6,6 @@ node_modules/
 # nature 素材库的构建缓存
 scenes/nature/*/source/node_modules/
 scenes/nature/*/source/dist/
+
+# 清明上河图：大文件不纳入 git（GitHub 单文件 100M 限制）
+scenes/qingming-shanghe-tu/blend/

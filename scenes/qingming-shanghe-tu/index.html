@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>清明上河图 · 北宋汴京三维世界 — Blender 程序化重建</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#8b949e; --accent:#58a6ff; --warm:#d4a15a; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif; line-height:1.75; }
+  a { color:var(--accent); text-decoration:none; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  header.hero { padding:56px 0 24px; }
+  .kicker { color:var(--warm); letter-spacing:.22em; font-size:12px; text-transform:uppercase; }
+  h1 { font-size:clamp(30px,5vw,48px); line-height:1.2; margin:14px 0 10px; font-weight:700; letter-spacing:.02em; }
+  .sub { color:var(--dim); max-width:820px; }
+  .meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .tag { border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:12px; color:var(--dim); background:var(--card); }
+  .player { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#000; margin-top:26px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  video { display:block; width:100%; max-height:80vh; background:#000; }
+  .player-bar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--card); border-top:1px solid var(--line); font-size:13px; color:var(--dim); }
+  h2 { font-size:24px; margin:64px 0 8px; }
+  .lead { color:var(--dim); margin:0 0 22px; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .shot { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .shot:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .shot img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+  .shot .cap { padding:12px 14px 14px; }
+  .shot .no { color:var(--warm); font-size:12px; letter-spacing:.12em; }
+  .shot .nm { font-weight:600; margin:2px 0; }
+  .shot .desc { color:var(--dim); font-size:13px; line-height:1.6; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; }
+  .card h3 { margin:0 0 8px; font-size:16px; }
+  .card ul { margin:6px 0 0; padding-left:20px; color:var(--dim); font-size:14px; }
+  .card li { margin:4px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:500; width:34%; }
+  .files { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+  .file { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; font-size:14px; }
+  .file .sz { color:var(--dim); font-size:12px; }
+  .note { border-left:3px solid var(--warm); padding:10px 16px; background:rgba(212,161,90,.07); border-radius:0 8px 8px 0; color:var(--dim); font-size:14px; margin-top:18px; }
+  .rt-entry { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-top:16px; padding:18px 22px; border-radius:14px; border:1px solid rgba(212,161,90,.45); background:linear-gradient(110deg, rgba(212,161,90,.16), rgba(212,161,90,.04) 55%, var(--card)); }
+  .rt-kicker { color:var(--warm); font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
+  .rt-title { font-size:18px; font-weight:600; margin:2px 0 4px; }
+  .rt-desc { color:var(--dim); font-size:13px; line-height:1.65; max-width:720px; }
+  .rt-btn { display:inline-block; padding:10px 22px; border-radius:999px; background:var(--warm); color:#1a1306; font-weight:600; font-size:14px; white-space:nowrap; transition:transform .15s, background .15s; }
+  .rt-btn:hover { background:#e8b76d; transform:translateY(-1px); color:#1a1306; }
+  footer { padding:64px 0 80px; color:var(--dim); font-size:13px; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Blender 4.5 · Procedural Reconstruction · 60 s</div>
+  <h1>清明上河图 · 北宋汴京三维世界</h1>
+  <p class="sub">用 Blender 4.5 程序化重建张择端《清明上河图》的汴河虹桥段：朱红编木拱虹桥、汴河与漕船、两岸街市、东水门城楼、郊野柳林。全场景为可从任意机位拍摄的真实三维空间，无人物，保留大量“刚刚有人活动过”的生活痕迹。</p>
+  <div class="meta">
+    <span class="tag">1 BU = 1 m</span>
+    <span class="tag">19,598 对象 · 约 50 万面</span>
+    <span class="tag">7 个机位 · 1440 帧 @ 24 fps</span>
+    <span class="tag">Cycles CPU + OpenImageDenoise</span>
+    <span class="tag">水 / 布 / 船 / 烟 动画</span>
+  </div>
+
+  <div class="player">
+    <video id="film" controls playsinline preload="metadata" poster="video/poster.jpg" src="video/qingming-shanghe-tu_web.mp4"></video>
+    <div class="player-bar">
+      <span>60 秒 · 1920×1080 网页版（渲染帧为 960×540，lanczos 上采样）</span>
+      <span><a href="video/qingming-shanghe-tu_4k.mp4">4K 版 mp4</a> · <a href="video/qingming-shanghe-tu_1080p.mp4">1080p 版 mp4</a> · <a href="video/contact_sheet.jpg">七镜联系表</a></span>
+    </div>
+  </div>
+
+  <div class="rt-entry">
+    <div>
+      <div class="rt-kicker">WebGL · 实时渲染</div>
+      <div class="rt-title">不进 Blender，直接在浏览器里转这座城</div>
+      <div class="rt-desc">同一份三维场景烘焙成网页模型：拖拽旋转、滚轮缩放、切七个机位，或播放 60 秒影片走位。需要支持 WebGL 2 的桌面浏览器；首次加载约几十 MB。</div>
+    </div>
+    <a class="rt-btn" href="realtime.html">进入实时三维 →</a>
+  </div>
+</header>
+
+<section>
+  <h2>七个镜头</h2>
+  <p class="lead">点击任意镜头跳到对应时间点。</p>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section>
+  <h2>场景里有什么</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>汴河与虹桥</h3>
+      <ul>
+        <li>河道宽 22 m、水位 z=0、河床 −2.6 m，条石驳岸 + 密排木桩护岸、码头石阶与系船桩</li>
+        <li>虹桥：净跨 24 m、矢高约 5.2 m、桥宽 8.5 m、通体朱红的编木拱（三节苗 / 五节苗两套拱肋、铁箍、横木、短柱）</li>
+        <li>桥面 16 个伞摊与 2 座席棚、朱红勾栏、桥头四根表木（十字横木）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>两岸街市与城门</h3>
+      <ul>
+        <li>十千脚店、孙羊正店、赵太丞家、刘家上色沉檀拣香、久住王员外家、王家纸马等店招与彩楼欢门</li>
+        <li>敞口柜台、货架、暖灯；沿街 27 组酒坛 / 木箱 / 麻包 / 竹筐 / 木桶等杂物、灶台炊烟、晾衣、太平车、独轮车、轿子</li>
+        <li>东水门：城墙 + 门洞（可穿视到城内）+ 重檐歇山城楼；城内街道延至 x≈170</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>船与郊野</h3>
+      <ul>
+        <li>9 艘系泊漕船 / 中型船 + 5 艘舢板 + 穿桥货船 + 河中行船；拱形席篷、窗光、桅杆可放倒、舵橹篙缆</li>
+        <li>郊野：农舍、草垛、篱笆、柳林、桃树、田块、芦苇，远景起伏地形与树线</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>环境动态</h3>
+      <ul>
+        <li>水面 Mapping 漂移模拟河流流动 + 双层噪声凹凸</li>
+        <li>14 面招幌酒旗用 Wave 修改器随风摆动；船体按正弦打关键帧做横摇 / 纵摇 / 升沉</li>
+        <li>炊烟面片漂移；天光为清明春晨东南低角度暖光（方位 38°、仰角 24°）+ 距离雾 + Bloom + 暗角</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>制作说明</h2>
+  <div class="card">
+    <table>
+      <tr><th>建模方式</th><td>全部由 Python 程序化生成（<code>scripts/lib/*</code> + <code>scripts/build_all.py</code>），一键约 20 秒重建整个场景，不依赖外部模型 / 贴图</td></tr>
+      <tr><th>材质</th><td>55 个程序化 PBR 材质（木系列、抹灰、条石 / 砌砖、瓦、布 / 招幌、竹席、陶器、铁、叶、土、田、水），AgX + Medium High Contrast</td></tr>
+      <tr><th>渲染</th><td>无 GPU 主机：EEVEE Next 走 llvmpipe 极慢，改用 Cycles CPU（max_bounces=3，diffuse/glossy/transmission=1），960×540 · 3 spp · OIDN 降噪，约 6 秒/帧，1440 帧共约 2.5 小时</td></tr>
+      <tr><th>迭代</th><td>6 轮：对象数治理（49,016 → 19,598）、大气与河道修复、材质修复、晨光与街市生活痕迹、多 Agent 评审修正、成片渲染期自查（城门洞被墙段堵死）</td></tr>
+    </table>
+    <div class="note">如实说明：受无 GPU 条件限制，成片帧序列为 960×540，4K 版是 lanczos 上采样 + 轻锐化，并非原生 4K 渲染；画面完整可信，但距“照片级”仍有差距（柳叶偏卡片感、船壳缺板缝旧化、远景树偏简等），未做项列在迭代记录里。</div>
+  </div>
+</section>
+
+<section>
+  <h2>工程文件</h2>
+  <div class="files">
+    <div class="file"><a href="blend/qingming-shanghe-tu.blend">blend/qingming-shanghe-tu.blend</a><div class="sz">137 MB · 完整工程</div></div>
+    <div class="file"><a href="video/qingming-shanghe-tu_4k.mp4">video/qingming-shanghe-tu_4k.mp4</a><div class="sz">445 MB · 3840×2160 · 60 s</div></div>
+    <div class="file"><a href="video/qingming-shanghe-tu_1080p.mp4">video/qingming-shanghe-tu_1080p.mp4</a><div class="sz">146 MB · 1920×1080</div></div>
+    <div class="file"><a href="docs/iteration_log.md">docs/iteration_log.md</a><div class="sz">每轮迭代关键改进记录</div></div>
+    <div class="file"><a href="research/history_research.md">research/history_research.md</a><div class="sz">原画与北宋形制考据</div></div>
+    <div class="file"><a href="README.md">README.md</a><div class="sz">目录结构 · 重建与渲染命令</div></div>
+  </div>
+</section>
+
+<footer>
+  <p><a href="../../index.html">← 返回 3D 场景合集</a></p>
+</footer>
+</div>
+
+<script>
+const SHOTS = [
+  { n: 108,  no: "Shot 01", t: 4.5,  nm: "郊野晨曦俯瞰", desc: "高机位掠过柳林、田块与河道，汴京在薄雾中展开" },
+  { n: 324,  no: "Shot 02", t: 13.5, nm: "跟船向虹桥",   desc: "低机位跟随漕船驶向虹桥，桥影与水光渐近" },
+  { n: 540,  no: "Shot 03", t: 22.5, nm: "桥面俯视",     desc: "越过朱红勾栏与伞摊俯看桥拱、河道与远处城门" },
+  { n: 756,  no: "Shot 04", t: 31.5, nm: "桥下穿拱",     desc: "从水面穿过编木拱腹，望向对岸船队与店铺" },
+  { n: 972,  no: "Shot 05", t: 40.5, nm: "街市横移",     desc: "沿夯土街道横移，店铺敞口、酒坛货堆与柳树" },
+  { n: 1170, no: "Shot 06", t: 48.75, nm: "升向城门",    desc: "推近东水门，门洞可穿视城内，重檐歇山城楼入画" },
+  { n: 1350, no: "Shot 07", t: 56.25, nm: "拉升全景",    desc: "拉升俯瞰虹桥、两岸街市、船队与城楼全貌" },
+];
+const box = document.getElementById("shots");
+const film = document.getElementById("film");
+SHOTS.forEach(s => {
+  const a = document.createElement("div");
+  a.className = "shot";
+  a.innerHTML = `<img loading="lazy" src="renders/stills/shot_f${s.n}.jpg" alt="${s.nm}">
+    <div class="cap"><div class="no">${s.no} · ${s.t.toFixed(2)} s</div><div class="nm">${s.nm}</div><div class="desc">${s.desc}</div></div>`;
+  a.addEventListener("click", () => {
+    film.currentTime = s.t;
+    film.play();
+    film.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  box.appendChild(a);
+});
+</script>
+</body>
+</html>
