@@ -10,7 +10,7 @@ Three.js 场景合集 —— 纯静态部署，无外部 CDN 依赖。
 | [Abyssal Garden](scenes/abyssal-garden/) | 可游进去的程序化水下世界：海带森林、光柱、沉船、石鲸尾、蝠鲼、紫色洞窟；修好了上游三个 iOS 真机缺陷 | WebGPU · WGSL · 单文件 HTML |
 | [Abyssal Echo](scenes/abyssal-echo/) | 建在 Abyssal Garden 引擎上的声呐寻宝：12 枚随机分布的光核，越深分值越高，深水耗氧更快，氧气只减不增 | WebGPU · WGSL · 单文件 HTML |
 | [自然环境素材库](scenes/nature/) | 九个自然环境方向的开源项目：四季昼夜、12 群系漂浮岛、Gerstner 海面、FFT 物理海、土壤苔藓草、飘雪积雪、雨丝涟漪闪电、表面生成藤蔓、零素材丛林小径 | Three.js 0.170–0.186 · Vite |
-| [清明上河图 · 北宋汴京](scenes/qingming-shanghe-tu/) | 程序化重建《清明上河图》虹桥段：汴河、编木拱虹桥、两岸街市、东水门城楼、船只、郊野；60 秒多机位漫游影片 + 浏览器实时三维版（`realtime.html`，Three.js 自由转视角） | Blender 4.5 · Python 程序化建模 · Cycles · Three.js 0.160 |
+| [清明上河图 · 北宋汴京](scenes/qingming-shanghe-tu/) | 程序化重建《清明上河图》虹桥段：汴河、编木拱虹桥、两岸街市、东水门城楼、船只、郊野；浏览器实时三维版（`realtime.html`，Three.js 自由转视角）；Blender 工程见 [Release](https://github.com/elliotchen40/3d-scene/releases/tag/qingming-shanghe-tu-v1) | Blender 4.5 · Python 程序化建模 · Cycles · Three.js 0.160 |
 
 ## 本地预览
 

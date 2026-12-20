@@ -6,7 +6,7 @@
 ## 目录
 
 ```
-blend/qingming-shanghe-tu.blend   完整工程（约 16 万面 / 1.9 万对象 / 7 机位 / 水-布-船-烟动画）
+blend/qingming-shanghe-tu.blend   完整工程（约 16 万面 / 1.9 万对象 / 7 机位 / 水-布-船-烟动画；不随仓库分发，见下方下载）
 scripts/build_all.py              一键生成整个场景并保存 .blend
 scripts/render_film.py            成片渲染（Cycles CPU + OIDN，断点续渲）
 scripts/render.py                 单帧/区间渲染
@@ -26,6 +26,12 @@ viewer/three.module.js + jsm/     Three.js 0.160 本地化（无外网依赖）
 web/qingming-shanghe-tu.glb       烘焙出的场景（约 51 MB，128 万顶点 / 69 万面）
 video/                            最终成片 mp4（4k / 1080p / web 版）与 poster/contact sheet
 ```
+
+## 下载工程文件
+
+完整的 `.blend` 工程（137 MB，Blender 4.5.17 LTS 打开）超过 GitHub 单文件 100 MB 限制，不随仓库分发，从 Release 下载：
+
+<https://github.com/elliotchen40/3d-scene/releases/download/qingming-shanghe-tu-v1/qingming-shanghe-tu.blend>
 
 ## 场景布局（1 BU = 1 m，Z 向上）
 
